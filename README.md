@@ -1,5 +1,7 @@
 # Purple Seeds Marketplace
 
+[Live demo](https://marketplace.purpleseeds.tech/) · [Supplier tour](https://marketplace.purpleseeds.tech/supplier/demo/) · [Purple Seeds](https://purpleseeds.tech/)
+
 A shop owner opening a second branch has two questions. How much will it cost to open the doors, and how much will the shop pay each month?
 
 I built Purple Seeds to help businesses put together a request for software, equipment and support before they speak to a supplier. The supplier can review the same breakdown and follow the job through setup and handover.
@@ -84,7 +86,7 @@ Screenshots and sample PDFs go to `browser-output/`. The walkthrough covers conf
 
 Run `python manage.py test` to check the catalogue, price calculations, access controls, revision history, private notes and ticket ownership. The [CI workflow](.github/workflows/check.yml) also checks migrations and static asset collection.
 
-The optional [Render blueprint](render.yaml) targets a disposable free demo. Local SQLite records and accounts disappear when the instance is replaced or spins down. Keep supplier testing local and use synthetic data.
+The [free Render demo](render.yaml) may take a minute to wake up after inactivity. Local SQLite records and accounts disappear when the instance is replaced or spins down. Keep supplier testing local and use synthetic data.
 
 ## Demo boundaries
 
