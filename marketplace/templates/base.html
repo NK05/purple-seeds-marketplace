@@ -5,4 +5,4 @@
 <header><nav><a class="brand" href="/"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><path fill="#632cc3" d="M17 32Q-2 30 2 10Q20 11 17 32M19 32Q18 12 33 13Q35 30 19 32"/><path fill="#aa80ed" d="M17 15Q6 8 17 0Q28 8 17 15"/></svg>Purple Seeds</a>
 <a href="/">Marketplace</a><a href="/requests/">My requests</a><a href="/supplier/demo/">Supplier tour</a><a href="/supplier/">Staff</a><a class="pill" href="/estimate/">Estimate · {{ request.session.basket|length }}</a></nav></header>
 <main>{% for message in messages %}<p role="alert">{{ message }}</p>{% endfor %}{% block content %}{% endblock %}</main>
-<footer>Demo · Sample prices in USD · Sample terms · Temporary records · No external orders or messages</footer></html>
+<footer><a href="https://purpleseeds.tech/">Purple Seeds</a> · <a href="https://purpleseeds.tech/solutions/">Our solutions</a> · Demo · Sample prices in USD · Sample terms · Temporary records · No external orders or messages</footer></html>

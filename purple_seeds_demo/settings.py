@@ -90,7 +90,7 @@ LOGIN_REDIRECT_URL = '/supplier/'
 if os.environ.get('PURPLE_HOST'):
     DEBUG = False
     SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
-    ALLOWED_HOSTS = [os.environ['PURPLE_HOST']]
+    ALLOWED_HOSTS = [os.environ['PURPLE_HOST'], 'marketplace.purpleseeds.tech']
     STATIC_ROOT = BASE_DIR / 'staticfiles'
     MIDDLEWARE.insert(1, 'whitenoise.middleware.WhiteNoiseMiddleware')
     SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
