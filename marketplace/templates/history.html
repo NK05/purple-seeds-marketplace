@@ -1,0 +1,22 @@
+{% extends 'base.html' %}{% block title %}Requests{% endblock %}
+{% block content %}<div class="row">{% if desk %}<div><a href="/supplier/">← Supplier queue</a><h1>Request details</h1></div><form method="post" action="/logout/">{% csrf_token %}<button class="link">Sign out</button></form>{% else %}<h1>My requests</h1>{% endif %}</div>
+{% if not desk %}<p>The last ten requests from this browser session. Use fictional information only. Download your PDF before closing this browser. Demo records may reset.</p>{% endif %}
+{% for r in records %}<article class="record"><div class="row"><small>{{ r.number }} · {{ r.created|date:"d M Y" }}</small><span class="status">{{ r.status }}</span></div>
+<h2>{{ r.company }}</h2>{% if r.previous %}<p>Revises {{ r.previous }}</p>{% endif %}
+<div class="split"><div>{% include "lines.html" with lines=r.snapshot.lines %}</div><aside>{% include "totals.html" with data=r.snapshot %}<a href="/requests/{{ r.pk }}/pdf/">Download estimate (PDF) ↓</a></aside></div>
+<p>{{ r.guidance }}</p>
+{% if r.ticket %}<section class="ticket"><b>{{ r.ticket.priority }} · {{ r.ticket.issue }}</b>
+{% if desk %}<p>Owner · {{ r.ticket.owner }}</p>{% endif %}{% if r.ticket.resolution %}<p>Resolution · {{ r.ticket.resolution }}</p>{% endif %}</section>{% endif %}
+{% if desk %}
+<form method="post" action="/supplier/{{ r.pk }}/">{% csrf_token %}<input type="hidden" name="stage" value="{{ r.stage }}"><input type="hidden" name="version" value="{{ r.version }}">
+{% if r.action %}<div class="actions">
+{% if r.stage == 5 and r.ticket.owner != request.user.username %}<button name="action" value="assign">Assign to me</button>
+{% else %}<label>Feedback for the customer<textarea aria-label="Customer feedback" placeholder="Customer feedback · required for changes, declines and resolutions" name="note" maxlength="300" {% if r.stage == 5 %}required{% endif %}></textarea></label>
+<button>{{ r.action }}</button>{% if r.stage == 1 %}<button name="action" value="revise" class="outline">Request changes</button><button class="plain" name="action" value="reject">Decline</button>{% endif %}{% endif %}</div>{% endif %}</form>
+<details><summary>Staff notes ({{ r.internal|length }})</summary>{% for n in r.internal %}<p>{{ n.date }} · {{ n.label }} — {{ n.detail }}</p>{% endfor %}
+<form method="post" action="/supplier/{{ r.pk }}/">{% csrf_token %}<input type="hidden" name="stage" value="{{ r.stage }}"><input type="hidden" name="version" value="{{ r.version }}"><label>Private note<textarea name="note" aria-label="Private note" required maxlength="300"></textarea></label><button name="action" value="note">Save private note</button></form></details>
+{% elif r.stage == 4 %}<form method="post" action="/requests/{{ r.pk }}/support/">{% csrf_token %}<input type="hidden" name="version" value="{{ r.version }}"><label>Priority<select name="priority"><option>Normal</option><option>Urgent</option></select></label>
+<label>Describe the issue<textarea aria-label="Issue" name="issue" placeholder="What went wrong? Use demo details only." maxlength="300" required></textarea></label><button>Request support</button></form>
+{% elif r.stage == 6 %}<form method="post" action="/requests/{{ r.pk }}/revise/">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}"><button>Revise estimate</button></form>{% endif %}
+<details {% if not desk %}open{% endif %}><summary>Progress history</summary>{% for e in r.events reversed %}<p><b>{{ e.label }}</b> · {{ e.date }}<br>{{ e.detail }}</p>{% endfor %}</details></article>
+{% empty %}No matching requests. <a href="/">Browse solutions</a>{% endfor %}{% endblock %}

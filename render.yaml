@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: purple-seeds-marketplace
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt && PURPLE_HOST=localhost python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && PURPLE_HOST=${RENDER_EXTERNAL_HOSTNAME:?hostname_required} gunicorn purple_seeds_demo.wsgi:application --bind 0.0.0.0:$PORT --workers 1
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: PYTHON_VERSION
+        value: "3.12.12"

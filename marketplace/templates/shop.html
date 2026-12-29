@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero"><div><small>BUSINESS SOLUTIONS</small>
+<h1>Plan your business setup</h1>
+<p>Compare upfront costs and monthly fees before you request a quote.</p>
+<form class="search"><input type="hidden" name="suite" value="{{ suite }}"><input aria-label="Search catalogue" placeholder="Try payroll, stock or backup" name="q" value="{{ q }}" maxlength="80"><button>Search</button></form></div><div class="art" aria-hidden="true"></div></section>
+{% if not q and not suite %}
+<h2>Choose a starting point</h2>
+<div class="packs">{% for key,b in bundles.items %}<article><small>{{ b.0 }}</small><h3>{{ b.1 }}</h3><p>{{ b.2 }}</p>
+<form method="post" action="/bundle/{{ key }}/">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}"><b class="price">${{ b.4 }} first month</b><button class="link">Add bundle →</button></form></article>{% endfor %}</div>
+{% endif %}<div class="tabs"><a class="{% if not suite %}on{% endif %}" href="/?q={{ q|urlencode }}">All solutions</a>{% for s in suites %}<a class="{% if suite == s.key %}on{% endif %}" href="/?suite={{ s.key }}&q={{ q|urlencode }}">{{ s.label }}</a>{% endfor %}<span>{{ items|length }} results</span></div>
+<div class="cards">{% for item in items %}<article>
+<div class="row"><i class="{{ item.suite }}">{{ item.icon }}</i><small>{{ item.subcategory }}</small></div>
+<h2>{{ item.title }}</h2><p>{{ item.short_description }}</p>
+<div class="row bottom"><span>From <b>${{ item.tiers.0.price }}</b> / {{ item.tiers.0.unit }} · {{ item.tiers.0.period }}</span><a href="/configure/{{ item.slug }}/" aria-label="Configure {{ item.title }}">Configure →</a></div></article>
+{% empty %}<p>No matching solutions. <a href="/">Clear filters</a></p>{% endfor %}</div>
+{% endblock %}

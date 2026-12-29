@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Supplier sign-in</h1><p>Use a local staff account to review requests. <a href="/supplier/demo/">Explore the supplier tour without signing in →</a></p><form method="post">{% csrf_token %}{{ form.as_p }}<button>Sign in</button></form>{% endblock %}

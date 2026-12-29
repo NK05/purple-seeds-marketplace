@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Supplier queue{% endblock %}
+{% block content %}
+<div class="row"><div><small>OPERATIONS / DEMO</small><h1>Supplier queue</h1></div><form method="post" action="/logout/">{% csrf_token %}<button class="link">Sign out</button></form></div>
+<div class="stats"><div>Awaiting review or decision <b>{{ pending }}</b></div><div>In setup <b>{{ counts.3.count }}</b></div><div>Open tickets <b>{{ counts.5.count }}</b></div></div>
+<form class="filters"><input name="q" value="{{ q }}" aria-label="Reference or organisation" placeholder="Reference or organisation"><select name="status" aria-label="Status"><option value="">All stages</option>{% for c in counts %}<option value="{{ c.id }}" {% if c.id == status %}selected{% endif %}>{{ c.name }} ({{ c.count }})</option>{% endfor %}</select><button>Filter</button><a href="/supplier/">Clear</a></form>
+<article class="record"><div class="queue legend"><span>Organisation</span><span>Received</span><span>Stage</span><span>First month</span><span>Next step</span></div>
+{% for r in page %}<a href="{% url 'detail' r.pk %}" class="queue entry"><span>{{ r.company }}<br><small>{{ r.number }}</small></span><span>{{ r.created|date:"d M Y" }}</span><span><span class="status">{{ r.status }}</span></span><b>${{ r.snapshot.total }}</b><span>{% if r.stage == 5 %}View ticket{% else %}{{ r.action|default:"Details" }}{% endif %} →</span></a>
+{% empty %}<p>No matching requests.</p>{% endfor %}</article>
+<div class="row">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&status={{ status }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ page.paginator.count }} requests{% if page.has_next %}<a href="?q={{ q|urlencode }}&status={{ status }}&page={{ page.next_page_number }}">Next →</a>{% endif %}</div>{% endblock %}

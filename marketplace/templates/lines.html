@@ -1,0 +1,4 @@
+{% for line in lines %}<section class="line">
+<h3>{{ line.title }}</h3>
+{% for cost in line.charges %}<div class="row charge"><span>{{ cost.name }} · {{ cost.qty }} {{ cost.unit }}{{ cost.qty|pluralize }} × ${{ cost.price }}</span><b>${{ cost.amount }} {{ cost.period }}</b></div>{% endfor %}
+{% if edit %}<form method="post" action="/remove/{{ line.slug }}/">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}"><a href="/configure/{{ line.slug }}/">Edit</a> <button class="plain">Remove</button></form>{% endif %}</section>{% endfor %}

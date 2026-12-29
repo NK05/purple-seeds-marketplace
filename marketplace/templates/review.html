@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Estimate{% endblock %}
+{% block content %}<a href="/">← Add another solution</a><h1>Your estimate</h1>
+{% if request.session.prior %}<form method="post" action="/cancel-revision/">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}">Revising {{ request.session.company }} <button class="plain">Cancel revision</button></form>{% endif %}
+{% if lines %}<p>Review the items and billing periods before submitting.</p>
+<div class="split"><article><small>SELECTED SOLUTIONS</small>{% include "lines.html" with edit=True %}
+<form method="post" action="/install/">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}">{% if install %}<button class="link">Remove installation</button>{% else %}<button name="include" value="yes" class="link">+ Add installation at one site (${{ fee }} once)</button>{% endif %}</form></article>
+<aside><article class="summary"><small>ESTIMATE · USD</small>{% include "totals.html" with data=quote %}
+<form method="post" action="/save/">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}">{% if request.session.prior %}<p>Revision · {{ request.session.company }}</p>{% else %}<label>Demo business<select name="company" onchange="this.form.action='/company/'; this.form.requestSubmit()">{% for name in companies %}<option {% if name == request.session.company %}selected{% endif %}>{{ name }}</option>{% endfor %}</select></label><noscript><button formaction="/company/">Remember business</button></noscript>{% endif %}<button>Request a demo quote →</button></form>
+<p>Download your PDF after submitting. Demo records may disappear when the server restarts.</p></article><p>Sample billing periods. Taxes excluded.</p></aside></div>
+{% else %}<p>Your estimate is empty. <a href="/">Browse solutions</a></p>{% endif %}{% endblock %}

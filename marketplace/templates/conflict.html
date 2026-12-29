@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Compare choices{% endblock %}{% block content %}
+<small>{{ title }} / BUNDLE</small><h1>Which setup should we use?</h1>
+<p>Some products are already in your estimate. Both options add the missing items and keep products outside this bundle.</p>
+<div class="compare">{% for choice in choices %}<article><small>{{ choice.heading }}</small>
+{% include "lines.html" with lines=choice.lines %}
+<p>First month for the full estimate, including any selected installation</p><output>${{ choice.total }}</output>
+<form method="post">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}"><button name="choice" value="{{ choice.key }}">{{ choice.label }}</button></form></article>{% endfor %}</div>
+<p><a href="/estimate/">Cancel and return to my estimate</a></p>{% endblock %}

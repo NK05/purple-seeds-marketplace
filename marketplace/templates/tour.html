@@ -1,0 +1,9 @@
+{% extends 'base.html' %}{% block title %}Supplier tour{% endblock %}
+{% block content %}<small>SUPPLIER TOUR · FICTIONAL EXAMPLE</small><h1>Opening a second branch</h1>
+<p>Follow one Moyo Retail quote from review to support. This walkthrough uses sample data and leaves your estimate untouched.</p>
+<div class="tabs">{% for s in steps %}<a href="?step={{ forloop.counter }}" {% if step == forloop.counter %}class="on" aria-current="step"{% endif %}>{{ forloop.counter }}. {{ s.0 }}</a>{% endfor %}</div>
+<div class="split"><article><small>MOYO RETAIL / {{ current.0|upper }}</small><h2>{{ current.1 }}</h2><p>{{ current.2 }}</p>
+{% include "lines.html" with lines=quote.lines %}</article>
+<aside><article class="summary"><small>ESTIMATE · USD</small>{% include "totals.html" with data=quote %}
+<a class="pill" href="?step={% if step == 4 %}1{% else %}{{ step|add:1 }}{% endif %}">{% if step == 4 %}Restart tour{% else %}Next step →{% endif %}</a></article>
+<p><a href="/">Build your own estimate →</a></p></aside></div>{% endblock %}

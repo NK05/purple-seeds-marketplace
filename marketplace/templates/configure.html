@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ item.title }}{% endblock %}
+{% block content %}<a href="/">← Marketplace</a>
+<h1>{{ item.title }}</h1><p>{{ item.short_description }}</p>
+<form method="post" class="split">{% csrf_token %}<input type="hidden" name="revision" value="{{ request.session.revision }}">
+<article><div class="mini"></div>{{ form.errors }}<small>01 / PACKAGE</small><h2>Compare packages</h2>
+{% for t in item.tiers %}<label><input type="radio" required name="tier" value="{{ t.name }}" data-period="{{ t.period }}" data-cost="{{ t.price }}" {% if t.name == form.tier.value %}checked{% endif %}><span><strong>{{ t.name }}</strong><br>{{ t.includes|join:" · " }}</span><b>${{ t.price }} {{ t.period }}<br>per {{ t.unit }}</b></label>{% endfor %}
+<h2>Optional extras</h2>{% for a in item.addons %}<label><input type="checkbox" name="addons" value="{{ a.name }}" data-cost="{{ a.price }}" data-period="{{ a.period }}" data-flat="{{ a.flat|yesno:'1,0' }}" {% if a.name in form.addons.value %}checked{% endif %}>{{ a.name }}<b>+ ${{ a.price }} {{ a.period }}<br>per {{ a.unit }}{% if a.flat %} · 1 only{% endif %}</b></label>{% endfor %}
+<label>Quantity {{ form.qty }}</label></article>
+<aside><article><small>02 / ESTIMATE</small><h2>{{ item.title }}</h2>
+<p>Selected package and extras</p><output aria-live="polite"></output><button>{% if editing %}Update estimate{% else %}Add to estimate{% endif %} →</button>
+<p>Sample features and prices. Flat fees apply once per selection, regardless of quantity.</p></article>
+<h3>Included in this package</h3><div id="included" aria-live="polite"></div>
+{{ item.tiers|json_script:"tiers" }}</aside></form>
+<script>
+const form = document.querySelector('form')
+function update(){
+  const plan = JSON.parse(document.getElementById('tiers').textContent).find(x=>x.name===form.elements.tier.value)
+  document.getElementById('included').replaceChildren(...(plan?.includes || []).map(feature=>{
+    const row=document.createElement('p')
+    row.textContent='✓  '+feature
+    return row
+  }))
+  const costs = {once:0, monthly:0}
+  for (const el of form.querySelectorAll('[data-cost]:checked')) {
+    costs[el.dataset.period] += Number(el.dataset.cost) * (el.dataset.flat === '1' ? 1 : Number(form.elements.qty.value))
+  }
+  const price = Object.entries(costs).filter(([,n])=>n).map(([key,n])=>'$'+n+' '+key).join(' + ')
+  form.querySelector('output').textContent = form.querySelector('.mini').textContent =
+    plan && form.checkValidity() ? price : 'Check selection'
+}
+form.oninput = update
+update()
+</script>{% endblock %}
